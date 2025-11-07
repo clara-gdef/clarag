@@ -11,7 +11,6 @@ HEADERS = {
 
 def clean_wikipedia_html(url: str) -> str:
     """Scrape and clean main text from a Wikipedia page."""
-
     response = requests.get(url, headers=HEADERS)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
