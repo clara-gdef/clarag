@@ -37,28 +37,51 @@ def main():
                 emb = openai.embeddings.create(model=EMBEDDING_MODEL, input=chunk)
                 embeddings.append(emb.data[0].embedding)
             st.session_state["embeddings"] = embeddings
-        st.success(f"Loaded {len(chunks)} chunks.")
+            st.session_state["chunks"] = chunks
+            st.session_state["messages"] = [{"role": "assistant", "content": "Ask me anything about this page!"}]
 
+    # Chat UI
+    if "messages" in st.session_state:
+        st.markdown("---")
+        # Custom chat-like container
+        chat_container = st.container(height=400, border=True)
 
-    # Chat
-    if "embeddings" in st.session_state:
-        st.subheader("Start Chatting!")
-        q = st.text_input("Your question:")
-        if st.button("Ask") and q:
+        # Render chat history (ChatGPT style)
+        with chat_container:
+            for msg in st.session_state["messages"]:
+                if msg["role"] == "user":
+                    st.markdown(f"""
+                        <div style="background-color:#DCF8C6; padding:8px 12px; border-radius:10px; 
+                                    margin:5px 0; text-align:right; max-width:80%; float:right; clear:both;">
+                            {msg['content']}
+                        </div>
+                        """, unsafe_allow_html=True)
+                else:
+                    st.markdown(f"""
+                        <div style="background-color:#F1F0F0; padding:8px 12px; border-radius:10px;
+                                    margin:5px 0; text-align:left; max-width:80%; float:left; clear:both;">
+                            {msg['content']}
+                        </div>
+                        """, unsafe_allow_html=True)
+
+        # User input bar at the bottom
+        user_input = st.chat_input("Type your question...")
+        if user_input:
+            st.session_state["messages"].append({"role": "user", "content": user_input})
             with st.spinner("Thinking..."):
-                q_emb = openai.embeddings.create(model=EMBEDDING_MODEL, input=q).data[0].embedding
+                q_emb = openai.embeddings.create(model="text-embedding-3-small", input=user_input).data[0].embedding
                 sims = [cosine_similarity(q_emb, e) for e in st.session_state["embeddings"]]
                 top_ids = np.argsort(sims)[::-1][:3]
                 context = "\n\n".join(st.session_state["chunks"][i] for i in top_ids)
-                prompt = f"Answer the question using only the context below.\n\nContext:\n{context}\n\nQuestion: {q}"
+                prompt = f"Use the context to answer concisely.\n\nContext:\n{context}\n\nQuestion: {user_input}"
                 resp = openai.chat.completions.create(
                     model="gpt-4o-mini",
                     messages=[{"role": "user", "content": prompt}],
-                    temperature=0
+                    temperature=0.2
                 )
                 answer = resp.choices[0].message.content
-                st.markdown("Answer")
-                st.write(answer)
+            st.session_state["messages"].append({"role": "assistant", "content": answer})
+            st.rerun()
 
 
 if __name__ == "__main__":

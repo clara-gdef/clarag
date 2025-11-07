@@ -5,6 +5,12 @@
 This project is a **Retrieval-Augmented Generation (RAG)** demo built in Python.  
 It allows a user to **chat with an AI assistant** about a user-provided wikipedia page.
 
+### Assumptions and Tech stack
+To fit the 4-hour scope of the assignment, I used a tech stack I'm familiar with rather than researching the new and latest tools.
+The whole project is in Python 3.13, I used [BeautifulSoup](https://beautiful-soup-4.readthedocs.io/en/latest/#) for the scraping, [NumPy](https://numpy.org/) for the math, and [Streamlit](https://streamlit.io/) for the webapp.
+
+I also assumed that the end user is reasonably tech-savvy and well-intentioned :)
+
 ### Project Structure
 ```bash 
 ├── app.py                  # Main Streamlit app
@@ -35,7 +41,7 @@ cd ClaRAG
 ### Install dependencies with Poetry
 
 ```bash
-poetry install --no-root --without dev
+poetry install --without dev
 ```
 
 You're all set and ready to run the demo!
@@ -54,11 +60,16 @@ Then open your browser at:
 
 ## Final words 
 
+The `main` branch of the repo features the last version of the project. If you're interested in knowing how I use git, don't hesitate to _checkout_ the `dev` branch!
+
 Possible improvements for the current project include:
 
+- [x] Improve the chat UI, to something closer to chatGPT for instance
 - [ ] Add unit tests for the functions in data_processing.py
 - [ ] Create a small list of various wikipedia URLs to sample from, to have random URL placeholders in the text field and spark the user's interest
 - [ ] Load the wikipedia page image next to the chat area
-- [ ] Improve the chat UI, to something closer to chatGPT for instance
+- [ ] Auto-scroll to the bottom of the chat area
+- [ ] Print the “top retrieved chunks” under each answer
+
 
 
